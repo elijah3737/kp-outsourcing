@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Стратегия продвижения — КП</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#3b82f6;--blue-light:#60a5fa;--gold:#f59e0b;
+  --dark:#08080f;--dark-2:#0f0f1a;--dark-3:#141420;
+  --text:#e2e8f0;--muted:#64748b;--border:rgba(59,130,246,.12)
+}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--text);font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.6;overflow-x:hidden}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--dark)}
+::-webkit-scrollbar-thumb{background:rgba(59,130,246,.3);border-radius:3px}
+
+/* АНИМАЦИИ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gradFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.4)}50%{box-shadow:0 0 0 12px rgba(59,130,246,0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.on{opacity:1;transform:translateY(0)}
+.delay-1{transition-delay:.1s}
+.delay-2{transition-delay:.2s}
+.delay-3{transition-delay:.3s}
+.delay-4{transition-delay:.4s}
+.delay-5{transition-delay:.5s}
+
+/* CANVAS */
+#canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.4}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px;position:relative;z-index:1}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(59,130,246,.12) 0,transparent 70%);pointer-events:none}
+
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:var(--blue-light);padding:8px 20px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:36px;animation:fadeUp .8s ease both}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulse 2s infinite}
+
+.hero h1{font-size:clamp(36px,5.5vw,76px);font-weight:800;line-height:1.08;margin-bottom:24px;animation:fadeUp .8s .1s ease both}
+.grad-text{background:linear-gradient(135deg,#fff 0%,var(--blue-light) 40%,var(--gold) 70%,#fff 100%);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradFlow 5s ease infinite}
+
+.hero-sub{font-size:clamp(15px,1.8vw,20px);color:var(--muted);max-width:680px;margin:0 auto 56px;animation:fadeUp .8s .2s ease both}
+
+.hero-stats{display:flex;gap:56px;justify-content:center;flex-wrap:wrap;animation:fadeUp .8s .3s ease both}
+.stat-val{font-size:clamp(36px,4vw,56px);font-weight:800;color:var(--blue);display:block;line-height:1}
+.stat-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:12px;animation:float 3s ease infinite}
+.scroll-hint-line{width:1px;height:40px;background:linear-gradient(180deg,transparent,var(--blue));animation:fadeUp 1s 1s ease both}
+
+/* РАЗДЕЛИТЕЛЬ */
+.sep{height:1px;background:linear-gradient(90deg,transparent,rgba(59,130,246,.15),transparent);margin:0 24px}
+
+/* СЕКЦИИ */
+.section{padding:100px 24px;max-width:1080px;margin:0 auto;position:relative;z-index:1}
+.sec-tag{display:block;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+.sec-h2{font-size:clamp(26px,3.5vw,44px);font-weight:700;margin-bottom:16px}
+.sec-p{color:var(--muted);font-size:17px;max-width:560px}
+.sec-header{margin-bottom:56px}
+.line{width:48px;height:3px;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:2px;margin:24px 0 0}
+
+/* PAIN GRID */
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.pain-card{background:var(--dark-3);border:1px solid var(--border);border-radius:20px;padding:32px;position:relative;overflow:hidden;transition:all .35s ease;cursor:default}
+.pain-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),transparent);opacity:0;transition:.35s}
+.pain-card:hover{border-color:rgba(59,130,246,.3);transform:translateY(-5px);box-shadow:0 24px 48px rgba(0,0,0,.35)}
+.pain-card:hover::before{opacity:1}
+.pain-card-icon{width:48px;height:48px;border-radius:12px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px}
+.pain-card h3{font-size:17px;font-weight:600;margin-bottom:8px}
+.pain-card p{color:var(--muted);font-size:14px;line-height:1.65}
+
+/* АККОРДЕОН */
+.accord-list{display:flex;flex-direction:column;gap:14px}
+.accord-item{background:var(--dark-3);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:border-color .3s}
+.accord-item.open{border-color:rgba(59,130,246,.35)}
+.accord-head{padding:24px 28px;cursor:pointer;display:flex;align-items:center;gap:16px;user-select:none}
+.accord-num{width:38px;height:38px;border-radius:50%;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.accord-head h3{font-size:18px;font-weight:600;flex:1}
+.accord-arrow{width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .35s;color:var(--blue);font-size:11px}
+.accord-item.open .accord-arrow{transform:rotate(180deg)}
+.accord-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.accord-inner{padding:0 28px 28px 82px}
+.accord-inner ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.accord-inner li{display:flex;align-items:flex-start;gap:12px;font-size:15px;color:var(--muted);line-height:1.6}
+.accord-inner li::before{content:'→';color:var(--blue);flex-shrink:0;margin-top:2px}
+
+/* ТАЙМЛАЙН */
+.timeline{position:relative;padding-left:36px}
+.timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--blue) 0%,var(--gold) 100%)}
+.tl-item{position:relative;margin-bottom:48px;padding-left:36px}
+.tl-item::before{content:'';position:absolute;left:-28px;top:7px;width:16px;height:16px;border-radius:50%;background:var(--dark);border:2px solid var(--blue);box-shadow:0 0 0 4px rgba(59,130,246,.15),0 0 16px rgba(59,130,246,.3)}
+.tl-week{display:inline-block;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:var(--blue-light);padding:4px 14px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.tl-item h3{font-size:19px;font-weight:600;margin-bottom:6px}
+.tl-item p{color:var(--muted);font-size:15px}
+.tl-result{display:inline-block;margin-top:10px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:var(--gold);padding:5px 14px;border-radius:50px;font-size:13px;font-weight:600}
+
+/* ПРОГРЕСС БАРЫ */
+.prog-list{display:flex;flex-direction:column;gap:28px;margin-top:56px}
+.prog-item{}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.prog-name{font-size:15px;font-weight:500}
+.prog-time{font-size:13px;color:var(--gold);font-weight:600}
+.prog-bg{height:8px;background:rgba(255,255,255,.04);border-radius:50px;overflow:hidden}
+.prog-fill{height:100%;border-radius:50px;width:0;transition:width 1.6s cubic-bezier(.22,1,.36,1)}
+
+/* КАРТОЧКИ РЕЗУЛЬТАТОВ */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.res-card{background:var(--dark-3);border:1px solid var(--border);border-radius:20px;padding:36px 24px;text-align:center;position:relative;overflow:hidden;transition:all .35s ease}
+.res-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--gold))}
+.res-card:hover{transform:translateY(-4px);border-color:rgba(59,130,246,.3);box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.res-num{font-size:clamp(36px,4vw,52px);font-weight:800;color:var(--blue);display:block;line-height:1;margin-bottom:10px}
+.res-lbl{color:var(--muted);font-size:14px;line-height:1.5}
+
+/* ИНСАЙТ БЛОК */
+.insight{background:var(--dark-3);border:1px solid rgba(245,158,11,.15);border-radius:20px;padding:36px;display:flex;gap:20px;align-items:flex-start;margin-top:48px}
+.insight-icon{font-size:30px;flex-shrink:0;margin-top:2px}
+.insight h3{font-size:19px;font-weight:600;margin-bottom:8px}
+.insight p{color:var(--muted);font-size:15px;line-height:1.7}
+.hl{color:var(--blue-light);font-weight:600}
+.gd{color:var(--gold);font-weight:600}
+
+/* CTA */
+.cta-wrap{padding:100px 24px;text-align:center;position:relative;z-index:1}
+.cta-wrap::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.07) 0,transparent 70%);pointer-events:none}
+.cta-inner{position:relative;z-index:1;max-width:660px;margin:0 auto}
+.cta-inner h2{font-size:clamp(28px,4vw,52px);font-weight:700;margin-bottom:20px}
+.cta-inner p{color:var(--muted);font-size:18px;margin-bottom:44px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--blue) 0%,#2563eb 100%);color:#fff;padding:18px 52px;border-radius:50px;text-decoration:none;font-size:16px;font-weight:600;letter-spacing:.3px;transition:all .3s ease;animation:pulse 3s infinite}
+.btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 24px 48px rgba(59,130,246,.45)}
+
+/* FOOTER */
+footer{padding:36px 24px;text-align:center;border-top:1px solid var(--border);color:var(--muted);font-size:13px;position:relative;z-index:1}
+
+@media(max-width:768px){
+  .hero-stats{gap:32px}
+  .section{padding:64px 16px}
+  .accord-inner{padding:0 20px 24px 20px}
+  .insight{flex-direction:column}
+}
+@media(max-width:480px){
+  .res-grid{grid-template-columns:1fr 1fr}
+  .pain-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">Коммерческое предложение · 2025</div>
+  <h1><span class="grad-text">Системный поток клиентов</span><br>для вашего бизнеса</h1>
+  <p class="hero-sub">Стратегия продвижения компании по аутсорсингу линейного персонала в Великом Новгороде — от невидимости к узнаваемому бренду</p>
+  <div class="hero-stats">
+    <div>
+      <span class="stat-val" data-count="4">0</span>
+      <span class="stat-lbl">канала привлечения</span>
+    </div>
+    <div>
+      <span class="stat-val" data-count="1500" data-suffix="₽">0</span>
+      <span class="stat-lbl">стоимость обращения</span>
+    </div>
+    <div>
+      <span class="stat-val" data-count="2">0</span>
+      <span class="stat-lbl">месяца до результата</span>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    прокрутите вниз
+    <div class="scroll-hint-line"></div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- БОЛИ -->
+<section class="section">
+  <div class="sec-header reveal">
+    <span class="sec-tag">Мы вас слышим</span>
+    <h2 class="sec-h2">Что сейчас мешает расти</h2>
+    <p class="sec-p">Разобрали вашу ситуацию и нашли конкретные точки, которые блокируют рост</p>
+    <div class="line"></div>
+  </div>
+  <div class="pain-grid">
+    <div class="pain-card reveal">
+      <div class="pain-card-icon">🔇</div>
+      <h3>Нет системного потока клиентов</h3>
+      <p>Всё держится на сарафане и личных знакомствах собственника. Выручку невозможно планировать.</p>
+    </div>
+    <div class="pain-card reveal delay-1">
+      <div class="pain-card-icon">👻</div>
+      <h3>Компания невидима в интернете</h3>
+      <p>Потенциальный клиент не может найти вас в поиске — нет сайта, нет отзывов, нет цифрового следа.</p>
+    </div>
+    <div class="pain-card reveal delay-2">
+      <div class="pain-card-icon">💸</div>
+      <h3>Лиды пропадают</h3>
+      <p>Обращения есть, но они теряются: перестают отвечать, сбрасывают звонки, сделки разваливаются после первого касания.</p>
+    </div>
+    <div class="pain-card reveal delay-3">
+      <div class="pain-card-icon">🤔</div>
+      <h3>Рынок не понимает аутсорсинг</h3>
+      <p>Компании привыкли держать штат. Нужно не просто рекламироваться, а менять восприятие рынка.</p>
+    </div>
+    <div class="pain-card reveal delay-4">
+      <div class="pain-card-icon">📦</div>
+      <h3>Нет упаковки</h3>
+      <p>Нет сайта, нет КП, нет визуального стиля. Клиент не понимает, с кем имеет дело.</p>
+    </div>
+    <div class="pain-card reveal delay-5">
+      <div class="pain-card-icon">⚡</div>
+      <h3>Собственник устал продавать вручную</h3>
+      <p>Весь процесс продаж завязан на одном человеке. Это не масштабируется и не растёт.</p>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ПЛАН -->
+<section class="section">
+  <div class="sec-header reveal">
+    <span class="sec-tag">Наш план</span>
+    <h2 class="sec-h2">Что мы делаем</h2>
+    <p class="sec-p">4 направления работы с конкретными сроками и измеримым результатом</p>
+    <div class="line"></div>
+  </div>
+  <div class="accord-list">
+
+    <div class="accord-item open reveal">
+      <div class="accord-head" onclick="toggleAccord(this)">
+        <div class="accord-num">1</div>
+        <h3>Упаковка и digital-присутствие</h3>
+        <div class="accord-arrow">▼</div>
+      </div>
+      <div class="accord-body">
+        <div class="accord-inner">
+          <ul>
+            <li>Создаём продающий B2B-сайт с кейсами, описанием услуг и SEO-структурой — источник бесплатного трафика из поиска</li>
+            <li>Переоформляем Яндекс Карты и 2ГИС в едином стиле — социальные подтверждения надёжности</li>
+            <li>Запускаем соцсети: ВКонтакте, Telegram — регулярный экспертный контент</li>
+            <li>Разрабатываем коммерческое предложение и презентацию для встреч и отправки клиентам</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="accord-item reveal delay-1">
+      <div class="accord-head" onclick="toggleAccord(this)">
+        <div class="accord-num">2</div>
+        <h3>Платные каналы: Авито + Яндекс Директ</h3>
+        <div class="accord-arrow">▼</div>
+      </div>
+      <div class="accord-body">
+        <div class="accord-inner">
+          <ul>
+            <li>Авито — первые результаты через 2 недели. Есть успешный опыт в этой нише</li>
+            <li>Яндекс Директ с ведением трафика на сайт — результат на 2–4 неделе. Рекламный бюджет от 40 000 ₽</li>
+            <li>Для каждого канала отслеживаем: стоимость лида, встречи, подписанного договора</li>
+            <li>Прогноз: 1 обращение ≈ 1 500 ₽</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="accord-item reveal delay-2">
+      <div class="accord-head" onclick="toggleAccord(this)">
+        <div class="accord-num">3</div>
+        <h3>Партнёрский и outbound-маркетинг</h3>
+        <div class="accord-arrow">▼</div>
+      </div>
+      <div class="accord-body">
+        <div class="accord-inner">
+          <ul>
+            <li>Задействуем вашего менеджера по продажам — выстраиваем систему партнёрских отношений</li>
+            <li>Формируем базу: производства, склады, ритейл, логистика, локальный бизнес</li>
+            <li>Запускаем email outreach — знакомство рынка с компанией, формирование доверия</li>
+            <li>Внедряемся в HR-чаты и профессиональные сообщества — экспертная репутация</li>
+            <li>Прогноз за 2 месяца: 10 партнёров в работе, из которых 3 уже привели клиентов</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="accord-item reveal delay-3">
+      <div class="accord-head" onclick="toggleAccord(this)">
+        <div class="accord-num">4</div>
+        <h3>Аналитика и масштабирование</h3>
+        <div class="accord-arrow">▼</div>
+      </div>
+      <div class="accord-body">
+        <div class="accord-inner">
+          <ul>
+            <li>Каждый канал оценивается отдельно по реальным цифрам</li>
+            <li>Усиливаем эффективные направления, отключаем слабые</li>
+            <li>Снижаем стоимость привлечения клиента — формируем прогнозируемый поток заявок</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ТАЙМЛАЙН -->
+<section class="section">
+  <div class="sec-header reveal">
+    <span class="sec-tag">Сроки</span>
+    <h2 class="sec-h2">Когда ждать результат</h2>
+    <p class="sec-p">Каждый канал запускается в своё время и даёт измеримый результат</p>
+    <div class="line"></div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <span class="tl-week">Неделя 1–2</span>
+      <h3>Авито</h3>
+      <p>Объявления для B2B-аудитории. Проверенный канал — первые обращения появляются быстро.</p>
+      <span class="tl-result">Первые лиды через 2 недели</span>
+    </div>
+    <div class="tl-item reveal delay-1">
+      <span class="tl-week">Неделя 2–4</span>
+      <h3>Яндекс Директ</h3>
+      <p>Таргетированная реклама с ведением трафика на продающий сайт. Бюджет от 40 000 ₽.</p>
+      <span class="tl-result">Стоимость лида ≈ 1 500 ₽</span>
+    </div>
+    <div class="tl-item reveal delay-2">
+      <span class="tl-week">Конец 2-го месяца</span>
+      <h3>SEO — топ-10</h3>
+      <p>Сайт выходит в топ-10 по низкочастотным профильным запросам. Бесплатный трафик на долгий срок.</p>
+      <span class="tl-result">Органический трафик без затрат</span>
+    </div>
+    <div class="tl-item reveal delay-3">
+      <span class="tl-week">Конец 2-го месяца</span>
+      <h3>Партнёрский маркетинг</h3>
+      <p>10 партнёров в работе, 3 из которых уже привели реальных клиентов. Система рекомендаций запущена.</p>
+      <span class="tl-result">До 1 клиента с партнёрского канала</span>
+    </div>
+  </div>
+
+  <!-- ПРОГРЕСС БАРЫ -->
+  <div class="prog-list reveal" id="prog-section">
+    <div class="prog-item">
+      <div class="prog-row"><span class="prog-name">Авито</span><span class="prog-time">2 недели</span></div>
+      <div class="prog-bg"><div class="prog-fill" data-w="95" style="background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-row"><span class="prog-name">Яндекс Директ</span><span class="prog-time">2–4 неделя</span></div>
+      <div class="prog-bg"><div class="prog-fill" data-w="85" style="background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-row"><span class="prog-name">SEO (топ-10)</span><span class="prog-time">конец 2-го месяца</span></div>
+      <div class="prog-bg"><div class="prog-fill" data-w="70" style="background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div>
+    </div>
+    <div class="prog-item">
+      <div class="prog-row"><span class="prog-name">Партнёрский маркетинг</span><span class="prog-time">конец 2-го месяца</span></div>
+      <div class="prog-bg"><div class="prog-fill" data-w="65" style="background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- РЕЗУЛЬТАТЫ -->
+<section class="section">
+  <div class="sec-header reveal">
+    <span class="sec-tag">Что в итоге</span>
+    <h2 class="sec-h2">Ожидаемый результат за 4–6 месяцев</h2>
+    <p class="sec-p">Конкретные цифры, за которые мы несём ответственность</p>
+    <div class="line"></div>
+  </div>
+
+  <div class="res-grid">
+    <div class="res-card reveal">
+      <span class="res-num" data-count="10">0</span>
+      <span class="res-lbl">партнёров в работе за первые 2 месяца</span>
+    </div>
+    <div class="res-card reveal delay-1">
+      <span class="res-num" data-count="3">0</span>
+      <span class="res-lbl">партнёра уже привели клиентов</span>
+    </div>
+    <div class="res-card reveal delay-2">
+      <span class="res-num" data-count="2" data-prefix="×">0</span>
+      <span class="res-lbl">рост бизнеса относительно текущего уровня</span>
+    </div>
+    <div class="res-card reveal delay-3">
+      <span class="res-num" data-count="1500" data-suffix="₽">0</span>
+      <span class="res-lbl">прогнозируемая стоимость одного обращения</span>
+    </div>
+  </div>
+
+  <div class="insight reveal">
+    <div class="insight-icon">💡</div>
+    <div>
+      <h3>Ключевая идея</h3>
+      <p>В этой нише продаёт не реклама сама по себе, а <span class="hl">ощущение надёжности, стабильности и понятного партнёра</span>. Поэтому параллельно с лидогенерацией мы строим репутацию — через контент, партнёров и digital-упаковку. Именно это переводит разовые обращения в <span class="gd">долгосрочные договоры</span>.</p>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- CTA -->
+<div class="cta-wrap">
+  <div class="cta-inner reveal">
+    <h2>Готовы начать?</h2>
+    <p>Первые заявки появятся через 2 недели после старта. Давайте обсудим детали и зафиксируем условия сотрудничества.</p>
+    <a href="#" class="btn">Обсудить и начать</a>
+  </div>
+</div>
+
+<footer>
+  Коммерческое предложение подготовлено индивидуально · 2025
+</footer>
+
+<script>
+// ===== CANVAS ЧАСТИЦЫ =====
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset() }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = Math.random() * 1.5 + 0.3;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.alpha = Math.random() * 0.5 + 0.1;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(59,130,246,${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function drawLines() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(59,130,246,${0.06 * (1 - d/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawLines();
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ===== СЧЁТЧИКИ =====
+function animateCount(el) {
+  const target = parseInt(el.dataset.count);
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  let start = 0;
+  const dur = 1600;
+  const t0 = performance.now();
+  function step(t) {
+    const progress = Math.min((t - t0) / dur, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const val = Math.floor(ease * target);
+    el.textContent = prefix + val.toLocaleString('ru') + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// Запуск счётчиков hero
+setTimeout(() => {
+  document.querySelectorAll('.hero [data-count]').forEach(animateCount);
+}, 600);
+
+// ===== INTERSECTION OBSERVER =====
+const io = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    el.classList.add('on');
+
+    // Счётчики в секциях
+    el.querySelectorAll('[data-count]').forEach(c => animateCount(c));
+
+    // Прогресс-бары
+    el.querySelectorAll('.prog-fill').forEach(b => {
+      setTimeout(() => { b.style.width = b.dataset.w + '%'; }, 300);
+    });
+
+    io.unobserve(el);
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Отдельно прогресс-бары
+const progObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.querySelectorAll('.prog-fill').forEach(b => {
+      setTimeout(() => { b.style.width = b.dataset.w + '%'; }, 300);
+    });
+    progObs.unobserve(entry.target);
+  });
+}, { threshold: 0.4 });
+const ps = document.getElementById('prog-section');
+if (ps) progObs.observe(ps);
+
+// ===== АККОРДЕОН =====
+function toggleAccord(head) {
+  const item = head.closest('.accord-item');
+  const body = item.querySelector('.accord-body');
+  const isOpen = item.classList.contains('open');
+
+  document.querySelectorAll('.accord-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.accord-body').style.maxHeight = '0';
+  });
+
+  if (!isOpen) {
+    item.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// Открываем первый по умолчанию
+(function() {
+  const first = document.querySelector('.accord-item.open');
+  if (first) {
+    const b = first.querySelector('.accord-body');
+    setTimeout(() => { b.style.maxHeight = b.scrollHeight + 'px'; }, 50);
+  }
+})();
+</script>
+</body>
+</html>
